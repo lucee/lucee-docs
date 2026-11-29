@@ -37,13 +37,29 @@ jobs:
           key: lucee-downloads-${{ env.luceeVersion }}
           restore-keys: |
             lucee-downloads
-      # Runs a single command using the runners shell
+      # 7.1.0.118-SNAPSHOT is on maven.lucee-services.com, not Maven Central.
+      # Fetch it here and pass luceeJar, so the build does not depend on script-runner resolving the jar.
+      - name: Download Lucee 7.1.0.118-SNAPSHOT from Maven
+        run: |
+          VER="7.1.0.118-SNAPSHOT"
+          DEST="$RUNNER_TEMP/lucee-${VER}.jar"
+          for base in https://repo1.maven.org/maven2 https://maven.lucee-services.com; do
+            URL="${base}/org/lucee/lucee/${VER}/lucee-${VER}.jar"
+            echo "Trying ${URL}"
+            if curl -fsSL --retry 3 -o "${DEST}" "${URL}"; then
+              echo "LUCEE_JAR=${DEST}" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            rm -f "${DEST}"
+          done
+          echo "::error::could not download lucee-${VER}.jar from Maven"
+          exit 1
       - name: Build Lucee Docs
         uses: lucee/script-runner@main
         with:
           webroot: ${{ github.workspace }}
           execute: /build-all.cfm
-          luceeVersion: 7.1.0.118-SNAPSHOT
+          luceeJar: ${{ env.LUCEE_JAR }}
           extensions: >-
             org.lucee:redis-extension,
             org.lucee:chart-extension,
