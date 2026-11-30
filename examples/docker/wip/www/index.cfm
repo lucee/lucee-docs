@@ -14,12 +14,17 @@
 	issueURL="https://luceeserver.atlassian.net/projects/LDEV/issues";
 	newURL="http://docs.lucee.org/guides/lucee-5.html";
 
-	extensionList="https://extension.lucee.org/rest/extension/provider/info?withLogo=false";
-
 	function getAvailableExtensions() {
-		http url=extensionList cachedWithin=0.01 result="local.res";
-		var extensions=deserializeJson(res.filecontent,false).extensions;
-		return extensions;
+		// LDEV-7036: list locally installed extensions, do not call the legacy extension provider
+		var qry = extensionlist();
+		querySort(qry, "name");
+		if (!listFindNoCase(qry.columnList, "older")) {
+			queryAddColumn(qry, "older", "array");
+			loop query=qry {
+				querySetCell(qry, "older", [], qry.currentrow);
+			}
+		}
+		return qry;
 	}
 
 	function getInstalledExtensions() {
