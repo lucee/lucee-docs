@@ -431,6 +431,30 @@ This matches Adobe ColdFusion. Databases with a signed `tinyint` (MySQL, MariaDB
 
 **What to do:** Fix the value that is passed in. If the column really needs negative numbers, use a `smallint` column and `cf_sql_smallint`.
 
+## `lenient=true` in `xmlParse()` and `<cfxml>` no longer uses an HTML parser
+
+`xmlParse( xml, lenient=true )` and `<cfxml lenient=true>` used an HTML parser (TagSoup) for all input, also for well-formed XML ([LDEV-4781](https://luceeserver.atlassian.net/browse/LDEV-4781)). That parser changes the document:
+
+- every element without a namespace was put into the XHTML namespace (`http://www.w3.org/1999/xhtml`), so `xmlSearch( doc, "/office/employee" )` found nothing
+- namespace prefixes were rewritten to `urn:x-prefix:<prefix>`, so the namespaces of your document were lost
+- element and attribute names and the structure could be changed, as for HTML
+
+In Lucee 8.0 the input is first parsed with the normal, namespace aware XML parser, the same as with `lenient=false`. Well-formed XML now gives exactly the same document as with `lenient=false`, with its own namespaces and prefixes, and it is not slower. Only if that fails, Lucee repairs the text and parses it again with the same XML parser, so namespaces and prefixes stay intact. The repair handles:
+
+- unescaped `&` and `<`, and HTML entities like `&nbsp;` (they become the character), invalid character references and control characters
+- unclosed, mismatched and stray end tags (a stray end tag is dropped, a missing end tag is added at the end of the parent element)
+- attribute values without quotes, attributes without a value (`disabled` becomes `disabled="disabled"`) and duplicate attributes (the first one wins)
+- a BOM or garbage in front of the XML declaration or the root element, and a misplaced XML declaration
+- a missing root element, or more than one: the content is wrapped in an element `root`
+- a prefix that is used but not declared: it is declared on the root element as `urn:x-prefix:<prefix>`
+- HTML void elements without an end tag, like `<br>` or `<img>`
+
+The DOCTYPE is dropped when a document is repaired. Input that is HTML (a `<!DOCTYPE html>` or a root element `html` without a namespace) is still parsed with the HTML parser, as before. `htmlParse()` is not changed. The `validator` argument is still ignored when `lenient=true`.
+
+**Who is affected:** Code that uses `lenient=true` and depends on the old result for input that is well-formed XML, for example XPath expressions or code that uses the XHTML namespace or `urn:x-prefix:` for elements that never had one, or code that reads `xmlNsURI`.
+
+**What to do:** For XML (not HTML), search with the real names and prefixes of your document, for example `/office/employee`. Remove workarounds like `//*[local-name()='employee']` or `html:` prefixes if you only added them for the old behaviour. To parse HTML, use `htmlParse()` (or keep `lenient=true` for documents with a `<!DOCTYPE html>`), not `xmlParse()`.
+
 ## Not changed
 
 - **Jakarta vs javax:** still Jakarta, as in 7.0/7.1.

@@ -281,6 +281,7 @@ The bundled PDF extension 3.0 uses a new rendering engine (OpenHTMLToPDF), and P
 ### 7.4 Other
 
 - If a client or proxy relies on `Connection: close` after `<cflocation>`, REST error responses or `<cfflush interval>`, enable the `closeConnection` setting. Otherwise do nothing.
+- `xmlParse( ..., lenient=true )` and `<cfxml lenient=true>` no longer use the HTML parser for well-formed XML: the document keeps its own namespaces (before, unprefixed elements got the XHTML namespace and prefixes became `urn:x-prefix:*`). Search for `lenient` next to `xmlParse` / `cfxml`. Only if an XPath or a `xmlNsURI` check was written around the old namespaces, adjust it to the real names of the document. For HTML input use `htmlParse()`.
 - If the server only has XML config (`lucee-server.xml` / `lucee-web.xml.cfm`) and no `.CFConfig.json`, note that 8.0 no longer converts XML config at startup. Convert it on 7.1 first (or with `ConfigTranslate()`).
 
 ## 8. Verify
