@@ -278,7 +278,7 @@
     "file": "breaking-changes-8-0.md",
     "title": "Breaking Changes between Lucee 7.1 and 8.0",
     "path": "/docs/recipes/breaking-changes-8-0.md",
-    "hash": "7771a3698c25bbe1f8a9e690e2ca8231",
+    "hash": "b6b419704decabda23d3e61e8bc296d5",
     "keywords": [
       "breaking changes",
       "Lucee 7.1",
@@ -2885,7 +2885,7 @@
     "file": "upgrade-7-1-to-8-0-agent.md",
     "title": "Upgrade Lucee 7.1 to 8.0: Checklist for AI Coding Agents",
     "path": "/docs/recipes/upgrade-7-1-to-8-0-agent.md",
-    "hash": "be4c15968f005edb81d1b3359797577d",
+    "hash": "b5f9c121d49026d4a1a3dbbd4f546163",
     "keywords": [
       "upgrade",
       "migration",
