@@ -615,6 +615,42 @@ answer = inquiryAISession(aiSession, "Write a short story about AI", function(ch
 
 The partial answer stays in the history of the session, so follow-up questions work as usual.
 
+### Options for a Single Call *(since 7.1)*
+
+The model, the temperature and the maximum size of the answer are set when the session is created. To change them for one call, pass a struct as the 3rd argument of `inquiryAISession()`. The struct can also have the `listener`. The options apply to that call only, the session keeps its own settings.
+
+| Key | Description |
+|-----|-------------|
+| `listener` | A function that receives the response in chunks, as described under [Streaming Responses](#streaming-responses) |
+| `model` | The model for this call instead of the model of the AI connection |
+| `temperature` | A number between 0.0 and 1.0 for this call instead of the temperature of the session |
+| `maxTokens` | The maximum number of tokens of the answer. It is limited by `maxTokensPerRequest` of the connection if there is one |
+
+```javascript
+aiSession = createAISession(name:'myclaude');
+
+// a long answer, with a lower temperature
+answer = inquiryAISession(aiSession, "Write a detailed report about caching in Lucee", {
+    model: "claude-sonnet-4-5",
+    temperature: 0.2,
+    maxTokens: 8000
+});
+
+// the next call uses the settings of the session again
+shortAnswer = inquiryAISession(aiSession, "Summarize that in one sentence");
+
+// streaming and options together
+inquiryAISession(aiSession, "Write a short story about AI", {
+    maxTokens: 2000,
+    listener: function(chunk) {
+        writeOutput(chunk);
+        cfflush(throwonerror=false);
+    }
+});
+```
+
+Claude needs a maximum size for every answer. Without `maxTokens` Lucee uses a default that fits the model (up to 16000 tokens), a call that needs a longer answer can set `maxTokens`.
+
 ### Temperature Control
 
 Control randomness/creativity of responses (0.0 = deterministic, 1.0 = creative):

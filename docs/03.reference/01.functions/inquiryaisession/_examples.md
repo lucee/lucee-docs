@@ -73,3 +73,26 @@ import Listeners;
 aiSession = createAISession( name: "test_ai" );
 answer = inquiryAISession( aiSession, "Count from 1 to 100", Listeners::stopOnKeyword );
 ```
+
+### Options for a single call *(since 7.1)*
+
+Instead of a listener, the 3rd argument can be a struct with the `listener` and the options `model`, `temperature` and `maxTokens`. They apply to this call only, the session keeps its own settings.
+
+```lucee
+aiSession = createAISession( name: "test_ai" );
+
+// a longer answer than the default, with a lower temperature
+answer = inquiryAISession( aiSession, "Write a detailed report about caching", {
+	temperature: 0.2,
+	maxTokens: 8000
+} );
+writeOutput( answer );
+
+// a different model for one call, with a listener
+inquiryAISession( aiSession, "Summarize that in one sentence", {
+	model: "gpt-4o-mini",
+	listener: function( chunk ) {
+		writeOutput( chunk );
+	}
+} );
+```
