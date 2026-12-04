@@ -123,6 +123,31 @@ Which results in an URL scope of `{"p":"hello","p.ico":"1"}`
 
 [LDEV-4815](https://luceeserver.atlassian.net/browse/LDEV-4815)
 
+## Maximum number of form and URL parameters
+
+Since Lucee 8.0, Lucee caps the number of form or URL parameters in one request (each repeated name counts). The default is 10000. Set the value to 0 for no limit.
+
+Lucee parses the form body and the query string itself, so Tomcat's `maxParameterCount` does not apply to the form or URL scope.
+
+When the limit is exceeded, the request fails with an error that names the setting.
+
+```cfml
+// Application.cfc
+component {
+   this.formMaxParameters = 10000; // default; 0 means no limit
+}
+```
+
+It can also be set as:
+
+- System property: `-Dlucee.form.maxParameters=10000`
+- Environment variable: `LUCEE_FORM_MAX_PARAMETERS=10000`
+- Administrator / `.CFConfig.json` (Settings - Scope): `formMaxParameters`
+
+The automatically generated list at [[full-list-environment-variables-system-properties]] will include `LUCEE_FORM_MAX_PARAMETERS` once this ships.
+
+[LDEV-7091](https://luceeserver.atlassian.net/browse/LDEV-7091)
+
 ## What scope should I use in...? ##
 
 ### Custom tags ###
