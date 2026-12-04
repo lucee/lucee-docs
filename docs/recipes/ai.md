@@ -35,7 +35,7 @@ Lucee 7 includes full support for AI integration, allowing you to interact with 
 - **Structured JSON Responses**: Enforce specific JSON response schemas with Gemini beta API
 - **Simplified Function Names**: Functions are available without the `Lucee` prefix (though the prefix is still supported as an alias for backward compatibility)
 - **Stable API**: The AI functionality is no longer experimental and is ready for production use
-- **Enhanced File Handling**: Automatic detection and handling of file paths in multipart requests
+- **File attachments**: Attach a file in an array question with `{path: "..."}` (or `{binary: ...}`). A string in the array is always sent as text
 - **Session Serialization**: Save and restore conversation state across requests
 - **RAG Support**: Retrieval-Augmented Generation with Lucene integration
 - **Provider Passthrough**: Forward arbitrary request body fields and HTTP headers directly to the provider API *(added in 7.0.4.3)*
@@ -248,10 +248,10 @@ answer = inquiryAISession(aiSession, [
 ]);
 dump(answer);
 
-// File path auto-detection (Lucee automatically reads the file)
+// Attach a file with an explicit path
 answer = inquiryAISession(aiSession, [
     "Analyze this image",
-    "/path/to/image.jpg"  // Lucee detects this is a file path and reads it
+    { path: "/path/to/image.jpg" }
 ]);
 
 // Multiple files
@@ -878,7 +878,7 @@ aiSession = createAISession(name:'myclaude');
 pdfPath = expandPath("./reports/Q4-2024.pdf");
 summary = inquiryAISession(aiSession, [
     "Provide a brief summary of the key findings and recommendations from this report",
-    pdfPath  // Lucee automatically reads the file
+    { path: pdfPath }
 ]);
 
 writeOutput("<h2>Executive Summary</h2>");
