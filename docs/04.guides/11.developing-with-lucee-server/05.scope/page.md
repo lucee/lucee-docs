@@ -141,10 +141,10 @@ component {
 It can also be set as:
 
 - System property: `-Dlucee.form.maxParameters=10000`
-- Environment variable: `LUCEE_FORM_MAX_PARAMETERS=10000`
+- Environment variable: `LUCEE_FORM_MAXPARAMETERS=10000`
 - Administrator / `.CFConfig.json` (Settings - Scope): `formMaxParameters`
 
-The automatically generated list at [[full-list-environment-variables-system-properties]] will include `LUCEE_FORM_MAX_PARAMETERS` once this ships.
+The automatically generated list at [[full-list-environment-variables-system-properties]] will include `LUCEE_FORM_MAXPARAMETERS` once this ships.
 
 [LDEV-7091](https://luceeserver.atlassian.net/browse/LDEV-7091)
 
