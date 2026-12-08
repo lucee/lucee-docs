@@ -13,7 +13,9 @@
     "configuration"
   ],
   "related": [
-    "function-secretproviderget"
+    "function-secretproviderget",
+    "config",
+    "function-configimport"
   ]
 }
 -->
@@ -30,7 +32,9 @@ Securely store and access sensitive data (credentials, API keys) using configura
 
 ## Configuration
 
-Secret providers are configured in `.CFConfig.json` under the `secretProvider` key. Each provider has a name (used when calling `SecretProviderGet`), a class, and optional custom properties.
+Secret providers are configured in `.CFConfig.json` under the `secretProvider` key. Each provider has a name (used when calling `SecretProviderGet` and in a `{secret:...}` placeholder), a class, and optional custom properties.
+
+Secret providers are defined in the server configuration only (for example with `type="server"` in [[function-configimport]]). Web contexts use the providers of the server.
 
 ### Environment Variables Provider
 
@@ -42,6 +46,21 @@ Reads secrets directly from environment variables:
     "class": "lucee.runtime.security.EnvVarSecretProvider",
     "custom": {
       "caseSensitive": false
+    }
+  }
+}
+```
+
+### System Properties Provider
+
+Reads secrets from Java system properties (`-Dname=value`):
+
+```json
+"secretProvider": {
+  "sys": {
+    "class": "lucee.runtime.security.SystemPropSecretProvider",
+    "custom": {
+      "caseSensitive": true
     }
   }
 }
@@ -132,6 +151,12 @@ A complete `.CFConfig.json` combining all built-in and AWS providers:
         "caseSensitive": false
       }
     },
+    "sys": {
+      "class": "lucee.runtime.security.SystemPropSecretProvider",
+      "custom": {
+        "caseSensitive": true
+      }
+    },
     "json": {
       "class": "lucee.runtime.security.FileSecretProvider",
       "custom": {
@@ -171,6 +196,7 @@ A complete `.CFConfig.json` combining all built-in and AWS providers:
 | Provider | Class | Source |
 | --- | --- | --- |
 | Environment Variables | `lucee.runtime.security.EnvVarSecretProvider` | Lucee Core |
+| System Properties | `lucee.runtime.security.SystemPropSecretProvider` | Lucee Core |
 | File (JSON/ENV) | `lucee.runtime.security.FileSecretProvider` | Lucee Core |
 | Combined/Chained | `lucee.runtime.security.AndSecretProvider` | Lucee Core |
 | AWS Secrets Manager | `org.lucee.extension.aws.sm.AWSSecretManagerProvider` | [aws-sm extension](https://maven.lucee.org) |
@@ -182,15 +208,21 @@ A complete `.CFConfig.json` combining all built-in and AWS providers:
 
 | Option | Description | Default |
 | --- | --- | --- |
+| `caseSensitive` | Whether key lookups are case-sensitive | `false` |
+
+### SystemPropSecretProvider
+
+| Option | Description | Default |
+| --- | --- | --- |
 | `caseSensitive` | Whether key lookups are case-sensitive | `true` |
 
 ### FileSecretProvider
 
 | Option | Description | Default |
 | --- | --- | --- |
-| `type` | File format: `json` or `env` | `env` |
+| `type` | File format: `json` or `env` (required) | — |
 | `file` | Path to the secrets file (required) | — |
-| `caseSensitive` | Whether key lookups are case-sensitive | `true` |
+| `caseSensitive` | Whether key lookups are case-sensitive | `false` |
 | `refreshInterval` | How often to check for file changes (ms) | `60000` |
 
 ### AndSecretProvider
@@ -210,6 +242,51 @@ A complete `.CFConfig.json` combining all built-in and AWS providers:
 | `jsonTraversal` | Enables dot-notation access into JSON secret values | `true` |
 | `timeout` | Cache duration in milliseconds. `0` disables caching | `0` |
 | `checkEnviroment` | Whether to fall back to environment credentials | `true` |
+
+## Using Secrets in the Configuration
+
+A value in `.CFConfig.json` can point to a secret with a `{secret:...}` placeholder, so the secret itself never has to be written into the configuration file. This is supported since Lucee 7.0.1.98.
+
+| Placeholder | Description |
+| --- | --- |
+| `{secret:provider:key}` | The secret `key` of the provider named `provider`. |
+| `{secret:key}` | The secret `key` of the first configured provider that has it. |
+
+The following configuration defines two providers and uses secrets for the password of a datasource:
+
+```json
+{
+  "secretProvider": {
+    "env": {
+      "class": "lucee.runtime.security.EnvVarSecretProvider"
+    },
+    "json": {
+      "class": "lucee.runtime.security.FileSecretProvider",
+      "custom": {
+        "type": "json",
+        "file": "/path/to/secrets.json"
+      }
+    }
+  },
+  "dataSources": {
+    "mydb": {
+      "class": "com.mysql.cj.jdbc.Driver",
+      "bundleName": "com.mysql.cj",
+      "dsn": "jdbc:mysql://{host}:{port}/{database}",
+      "host": "localhost",
+      "port": "3306",
+      "database": "mydb",
+      "username": "dbuser",
+      "password": "{secret:env:MYDB_PASSWORD}"
+    }
+  }
+}
+```
+
+The placeholder is resolved when Lucee loads the configuration, the file keeps the reference. The same configuration can be imported with [[function-configimport]], which leaves the `{secret:...}` placeholders as they are.
+The provider and the secret it points to have to exist.
+
+Do not store the password as `encrypted:...` instead, that is only obfuscation. For more about passwords in the configuration, including the `{env:}` and `{system:}` placeholders, see [[config]].
 
 ## Using Secrets in Your Application
 

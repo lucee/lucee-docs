@@ -14,6 +14,7 @@
     "configuration-precedence",
     "function-configimport",
     "function-configtranslate",
+    "secret-management",
     "tag-application",
     "maven"
   ]
@@ -96,7 +97,7 @@ One commonly used property is `LUCEE_ADMIN_PASSWORD`, which allows you to set th
 
 ### Placeholders in JSON Configuration
 
-Placeholders can be used in `.CFConfig.json` to substitute environment variables or system properties. This is
+Placeholders can be used in `.CFConfig.json` to substitute environment variables, system properties or secrets. This is
 useful for sensitive data or configurations that differ between servers.
 
 Example:
@@ -107,18 +108,72 @@ Example:
     "myds": {
       "host": "localhost",
       "username": "{env:MYDS_USERNAME}",
-      "password": "${MYDS_PASSWORD}",
+      "password": "{secret:env:MYDS_PASSWORD}",
       "url": "{system:myds.url}"
     }
   }
 }
 ```
 
-Three types of placeholders are supported:
+The following placeholders are supported:
 
-- **`${MYDS_PASSWORD}`**: Can be an environment variable or system property.
-- **`{env:MYDS_USERNAME}`**: Refers to an environment variable.
-- **`{system:myds.url}`**: Refers to a system property.
+| Placeholder | Resolves to |
+| --- | --- |
+| `{env:NAME}` | The environment variable `NAME`. |
+| `{system:name}` | The system property `name`. |
+| `${NAME}` or `${NAME:default}` | The system property `NAME`, or if there is none the environment variable `NAME`. The optional default is used when neither exists. |
+| `{secret:provider:key}` | The secret `key` of the [[secret-management|secret provider]] named `provider` (Lucee 7, since 7.0.1.98). |
+| `{secret:key}` | The secret `key`, taken from the first configured secret provider that has it (Lucee 7, since 7.0.1.98). |
+
+Placeholders are resolved when Lucee loads the configuration, and the value in the `.CFConfig.json` file stays as written.
+A placeholder can be used in any string value of the configuration, not only for datasources.
+
+A `{env:NAME}` or `{system:name}` placeholder that has no matching environment variable or system property is not replaced, the value
+stays the literal text, for example `{env:NAME}`. The `{secret:...}` placeholders need the secret to exist in the provider.
+
+[[configuration-directory-placeholders]] such as `{lucee-config}` are a different kind of placeholder. They are evaluated when the value is used.
+
+### Passwords in Configuration
+
+Do not put passwords as plain text in `.CFConfig.json`. Instead reference them with `{env:NAME}`, `{system:name}` or
+`{secret:provider:key}`, so the password is not part of the configuration file:
+
+```json
+{
+  "dataSources": {
+    "myds": {
+      "class": "com.mysql.cj.jdbc.Driver",
+      "bundleName": "com.mysql.cj",
+      "dsn": "jdbc:mysql://{host}:{port}/{database}",
+      "host": "localhost",
+      "port": "3306",
+      "database": "mydb",
+      "username": "dbuser",
+      "password": "{env:MYDS_PASSWORD}"
+    }
+  }
+}
+```
+
+This works the same for all other values in the configuration that hold a secret. To keep the secrets in a dedicated store (a file, or AWS Secrets Manager), use `{secret:provider:key}`, see [[secret-management]].
+
+#### The encrypted: prefix
+
+When you save a datasource in the Lucee Administrator, the password is written as `encrypted:...`. This is not a secure way to store a password.
+It is Blowfish encryption with a default key that is part of Lucee, so everybody that can read the configuration file can decode the value.
+You can change the key with the environment variable `LUCEE_PASSWORD_ENC_KEY` or the system property `lucee.password.enc.key`, but
+you then have to provide this key to Lucee on every start, and a reference as described above is the better choice.
+
+Lucee accepts both a plain value and an `encrypted:` value as the password of a datasource, there is no need to encrypt the password yourself.
+When you import a configuration with [[function-configimport]], an `encrypted:` value is kept as it is.
+
+#### Things to watch out for
+
+- When you pass `${NAME}` or `${NAME:default}` to [[function-configimport]], the placeholder is resolved at import time and the **resolved value is written to `.CFConfig.json` as plain text**.
+  To keep the reference in the file, use `{env:NAME}`, `{system:name}` or `{secret:provider:key}`, which `ConfigImport()` does not touch.
+  When you write the `.CFConfig.json` file yourself (not with `ConfigImport()`), `${NAME}` is resolved when the configuration loads and the file keeps the placeholder.
+- When you save a datasource that uses a reference in the Lucee Administrator, the reference is resolved and the value is written back as `encrypted:...`, the placeholder is gone.
+  Saving other datasources does not change it. Manage datasources that use a reference in the configuration file (or with `ConfigImport()`), not in the Administrator.
 
 ## Server Configuration
 
