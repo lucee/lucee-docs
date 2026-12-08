@@ -494,7 +494,7 @@
     "file": "configuration.md",
     "title": "Configuration - How to Configure Lucee",
     "path": "/docs/recipes/configuration.md",
-    "hash": "9ac7a4ab3d668faa47c01d19e966a48d",
+    "hash": "5489b336fc1bec2cf37307a1773b7c6d",
     "keywords": [
       "configuration",
       "config",
@@ -2470,7 +2470,7 @@
     "file": "secret-provider.md",
     "title": "Secret Management",
     "path": "/docs/recipes/secret-provider.md",
-    "hash": "ba5bc358dd01f4573ce477694ae344ac",
+    "hash": "750b362b4e57bba9f23c361dbfe45d8c",
     "keywords": [
       "security",
       "secrets",
