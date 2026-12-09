@@ -14,7 +14,11 @@
     "Flying Saucer",
     "PDF Engine",
     "CFDOCUMENT",
-    "HTML to PDF"
+    "HTML to PDF",
+    "PD4ML",
+    "classic",
+    "watermark",
+    "license"
   ]
 }
 -->
@@ -108,5 +112,33 @@ Besides "inch" and "cm", now supports "pixel" and "points":
 ```lucee
 <cfdocument unit="in|cm|px|pt">
 ```
+
+## PDF Extension Engines and the Classic Engine Watermark
+
+The PDF extension 2.0.x has two engines for `<cfdocument>`:
+
+- **modern** (based on Flying Saucer) is the default.
+- **classic** (PD4ML) is opt-in. Select it with `this.pdf.type = "classic";` in `Application.cfc`, or per document with `<cfdocument type="classic">`.
+
+### Watermark with the classic engine (PDF extension 2.0)
+
+Since PDF extension 2.0, the classic engine uses PD4ML v4, which was needed for Jakarta support on Lucee 7. Lucee does not provide a PD4ML license for v4, so the classic engine runs in PD4ML evaluation mode and adds a watermark to the generated PDF.
+
+PDF extension 1.2.x included a licensed older PD4ML version. That version does not work on Lucee 7.
+
+The modern engine is not affected.
+
+**Recommendation:** Use the modern engine. If you run into a specific rendering issue with it, please [report it](https://dev.lucee.org/) so it can be looked at.
+
+### Using your own PD4ML license (upcoming)
+
+Support for supplying your own PD4ML v4 license is planned in [LDEV-7118](https://luceeserver.atlassian.net/browse/LDEV-7118). **This is not available yet.**
+
+Once available, the license can be supplied in one of these ways, checked in this order:
+
+1. The environment variable `LUCEE_PDF_PD4ML_LICENSE` or the JVM system property `lucee.pdf.pd4ml.license`. The value is either the PD4ML activation code or a path or URL to a `pd4ml.lic` file.
+2. A `pd4ml.lic` file in the `lucee-server/context` folder.
+
+If no license is configured, the classic engine stays in evaluation mode.
 
 Report issues on the [mailing list](https://dev.lucee.org/). See also: [Flying Saucer video](https://www.youtube.com/watch?v=B3Yfa8SUKKg)
