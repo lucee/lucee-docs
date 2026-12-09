@@ -2119,12 +2119,16 @@
     "file": "pdf-engine-flying-saucer.md",
     "title": "PDF Engine - Flying Saucer (CFDocument)",
     "path": "/docs/recipes/pdf-engine-flying-saucer.md",
-    "hash": "757320eec8d6e559b5c3cc98c4411c72",
+    "hash": "cfc99d5a654519c7081e73f6776492db",
     "keywords": [
       "Flying Saucer",
       "PDF Engine",
       "CFDOCUMENT",
-      "HTML to PDF"
+      "HTML to PDF",
+      "PD4ML",
+      "classic",
+      "watermark",
+      "license"
     ]
   },
   {
