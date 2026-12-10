@@ -130,14 +130,14 @@ The modern engine is not affected.
 
 **Recommendation:** Use the modern engine. If you run into a specific rendering issue with it, please [report it](https://dev.lucee.org/) so it can be looked at.
 
-### Using your own PD4ML license (upcoming)
+### Using your own PD4ML license
 
-Support for supplying your own PD4ML v4 license is planned in [LDEV-7118](https://luceeserver.atlassian.net/browse/LDEV-7118). **This is not available yet.**
+From PDF extension 2.0.2.0 ([LDEV-7118](https://luceeserver.atlassian.net/browse/LDEV-7118)), currently available as 2.0.2.0-RC, you can supply your own PD4ML v4 license for the classic engine. The license can be supplied in one of these ways, checked in this order:
 
-Once available, the license can be supplied in one of these ways, checked in this order:
-
-1. The environment variable `LUCEE_PDF_PD4ML_LICENSE` or the JVM system property `lucee.pdf.pd4ml.license`. The value is either the PD4ML activation code or a path or URL to a `pd4ml.lic` file.
-2. A `pd4ml.lic` file in the `lucee-server/context` folder.
+1. The JVM system property `lucee.pdf.pd4ml.license`. The value is either the PD4ML activation code or a path or URL to a `pd4ml.lic` file.
+2. The environment variable `LUCEE_PDF_PD4ML_LICENSE`. Same values as above; if both are set, the system property wins.
+3. A `pd4ml.lic` file in the server context directory (`lucee-server/context`).
+4. A `pd4ml.lic` file in the web context directory.
 
 If no license is configured, the classic engine stays in evaluation mode.
 
