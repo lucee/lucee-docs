@@ -34,3 +34,9 @@ To check what your the JVM default is set to, use the following code.
 ```luceescript+trycf
 dump(createObject("java", "java.util.TimeZone").getDefault());
 ```
+
+## JVM language (`-Duser.language`)
+
+Do not start the JVM with `-Duser.language=tr` or `-Duser.language=az`. Lucee compares internal identifiers (keywords, tag and attribute names, scope names) without regard to case using the JVM default locale. In the Turkish and Azerbaijani locales `i` is upper-cased to `İ` and `I` is lower-cased to `ı`, so these identifiers no longer match and templates fail to compile, for example with `Missing [;] or [line feed] after expression`.
+
+Run the JVM with `-Duser.language=en` instead, and set Turkish with the Lucee locale: the regional setting in the Lucee Admin, `this.locale` in the `Application.cfc`, or [[function-setlocale]]. The locale-sensitive (`LS`) functions use the Lucee locale.

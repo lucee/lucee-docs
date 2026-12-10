@@ -20,3 +20,16 @@ The setting only affects `serializeJSON`. In the format `iso`, a date in the UTC
 The setting can also be defined with the system property `lucee.serialization.dateformat` or the environment variable `LUCEE_SERIALIZATION_DATEFORMAT`.
 
 For versions before 9.0, format the dates yourself before you serialize the data, for example with `dateTimeFormat( date, "iso8601" )`.
+
+### Components and custom getters
+
+By default `serializeJSON` serializes a component from its variables scope. It does not call custom getter functions, and it includes properties declared with `getter="false"`.
+
+To get the Adobe ColdFusion behaviour (custom getters are used, `getter="false"` properties are skipped, `remotingFetch` is honoured), set `this.triggerDataMember = true` in the `Application.cfc`:
+
+```lucee
+component {
+	this.name = "myApp";
+	this.triggerDataMember = true;
+}
+```
