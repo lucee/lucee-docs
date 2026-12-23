@@ -2194,7 +2194,7 @@
     "file": "scheduler-quartz.md",
     "title": "Quartz Scheduler Extension for Lucee",
     "path": "/docs/recipes/scheduler-quartz.md",
-    "hash": "c868aec6a6efdfc61233a41ece5e9d8c",
+    "hash": "0475967ac69f7e1e9c13765fef163f2a",
     "keywords": [
       "scheduler",
       "quartz",
