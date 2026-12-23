@@ -311,6 +311,12 @@ A file system path such as `/opt/lucee/tomcat/webapps/example/quartz/sendMessage
 - If `example` is a folder inside the ROOT web application, use `"url": "/example/quartz/sendMessages.cfm"`.
 - If `example` is a separate web application, use a full URL to it, e.g. `"url": "http://127.0.0.1:8080/example/quartz/sendMessages.cfm"`.
 
+For pages on the same server, prefer a web path over a full URL:
+
+- You do not have to specify a domain name, which often differs between environments.
+- Because it is an internal call, it also works when the server has no HTTP interface exposed to the outside.
+- Most importantly, in a cluster with shared cluster storage, the Quartz Scheduler decides which server runs a job, based on criteria such as the load of each server. A full URL can go through the load balancer, which then chooses a different server, so the job may not run on the server the scheduler selected.
+
 The extension also supports stateful vs. stateless URL jobs (coming soon).
 
 ## Clustering
