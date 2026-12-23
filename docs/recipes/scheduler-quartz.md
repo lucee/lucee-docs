@@ -301,7 +301,7 @@ component {
 
 ## URL Jobs
 
-The `url` field accepts either a full URL (starting with `http://` or `https://`) or a web path starting with `/`:
+The `url` field accepts either a full URL (starting with `http://` or `https://`) or a web path starting with `/`. In both cases, `url` can include a query string, e.g. `?mode=full`, which is passed to the called page in the `url` scope.
 
 - **Full URLs**: Make standard HTTP requests, e.g. `"url": "https://api.example.com/endpoint"`
 - **Web paths**: Executed as an internal request on the current server, e.g. `"url": "/jobs/process-data.cfm"`. The path is relative to the webroot of the web context the scheduler runs in (ROOT in a default installation), not to the file system.
