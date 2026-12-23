@@ -40,7 +40,7 @@ During this transition period, the legacy Scheduled Task extension is installed 
 
 ## Key Features
 
-- **Multiple Job Types**: Schedule URL calls, server-local paths, or component executions
+- **Multiple Job Types**: Schedule URL calls, web paths within the server, or component executions
 - **Clustering Support**: Distribute your scheduled tasks across multiple servers using database or Redis persistence
 - **Flexible Scheduling**: Use simple interval-based scheduling or powerful cron expressions
 - **Event Listeners**: Attach listener components to monitor job execution
@@ -106,7 +106,9 @@ To update your Quartz Scheduler configuration:
 
 1. Create a file named `config.quartz` with your configuration
 2. Place it in the Lucee deploy directory
-3. Lucee will detect and process it within a minute
+3. While the `quartz-task` event gateway is running, the file is picked up within a minute (checked every 10 seconds)
+
+The deploy folder is only watched while the `quartz-task` event gateway is running. After installing the extension, the gateway is not started until Tomcat is restarted. Start it under Event Gateways in the Lucee Administrator, with the Start button on the Quartz overview page, or by restarting Tomcat.
 
 This mechanism updates the existing configuration rather than replacing it completely.
 
@@ -155,7 +157,7 @@ Jobs are the tasks that will be executed according to a schedule. Each job confi
    }
 ```
 
-2. **Internal Path Jobs**: Execute a path local to the server (important for proper load balancing in clusters)
+2. **Internal Path Jobs**: Execute a web path relative to the webroot of the web context the scheduler runs in (important for proper load balancing in clusters)
 
 ```json
    {
@@ -299,10 +301,15 @@ component {
 
 ## URL Jobs
 
-URL jobs can point to either external URLs (with http:// or https://) or internal relative paths:
+The `url` field accepts either a full URL (starting with `http://` or `https://`) or a web path starting with `/`:
 
-- **External URLs**: Make standard HTTP requests
-- **Internal Paths**: Use internal request mechanism to ensure execution on the current server
+- **Full URLs**: Make standard HTTP requests, e.g. `"url": "https://api.example.com/endpoint"`
+- **Web paths**: Executed as an internal request on the current server, e.g. `"url": "/jobs/process-data.cfm"`. The path is relative to the webroot of the web context the scheduler runs in (ROOT in a default installation), not to the file system.
+
+A file system path such as `/opt/lucee/tomcat/webapps/example/quartz/sendMessages.cfm` does not work, it is treated as a web path.
+
+- If `example` is a folder inside the ROOT web application, use `"url": "/example/quartz/sendMessages.cfm"`.
+- If `example` is a separate web application, use a full URL to it, e.g. `"url": "http://127.0.0.1:8080/example/quartz/sendMessages.cfm"`.
 
 The extension also supports stateful vs. stateless URL jobs (coming soon).
 
