@@ -358,7 +358,7 @@ How Lucee handles javax and jakarta servlet APIs across versions and servlet eng
 
 ## [Language Server Protocol (LSP) for Lucee](/docs/recipes/language-server.md)
 
-This document explains how to configure and use the Language Server Protocol implementation for Lucee CFML/CFScript.
+This document explains how to configure the experimental Language Server Protocol support in Lucee CFML/CFScript and its current status.
 
 ## [Lazy Queries](/docs/recipes/lazy-queries.md)
 

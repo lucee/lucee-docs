@@ -1380,7 +1380,7 @@
     "file": "language-server.md",
     "title": "Language Server Protocol (LSP) for Lucee",
     "path": "/docs/recipes/language-server.md",
-    "hash": "42c856a7743ae2b4b98b80c88ed454ec",
+    "hash": "ca458e47d0b3f9a2b228bd9f59ea58ea",
     "keywords": [
       "LSP",
       "language server",
