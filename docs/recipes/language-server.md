@@ -3,7 +3,7 @@
   "title": "Language Server Protocol (LSP) for Lucee",
   "id": "language-server-protocol",
   "since": "6.1",
-  "description": "This document explains how to configure and use the Language Server Protocol implementation for Lucee CFML/CFScript.",
+  "description": "This document explains how to configure the experimental Language Server Protocol support in Lucee CFML/CFScript and its current status.",
   "keywords": [
     "LSP",
     "language server",
@@ -22,9 +22,12 @@
 
 # Language Server Protocol (LSP) for Lucee
 
-**Experimental Feature**: The Language Server Protocol implementation is available as an experimental feature in Lucee 6.1 and above. As an experimental feature, it may undergo changes or improvements in future releases.
+> **Status: experimental, not released.** Lucee core (`7.1` and `8.0`) contains the LSP server classes `LSPEndpointFactory.java` and `LSPUtil.java` (`core/src/main/java/lucee/runtime/lsp/`), and there is an experimental [lucee/extension-lsp](https://github.com/lucee/extension-lsp) repository (`0.0.0.2-SNAPSHOT`).
+> However, the default handler component `LSPEndpoint.cfc` is **not included** in Lucee core or in `extension-lsp`. `extension-lsp` has no releases or tags, is not published to Maven or the Lucee download server, and its latest CI build on `master` failed.
+> There is currently no released, working Lucee LSP endpoint to point an editor or tool at. The configuration below documents the built-in LSP server and is kept for reference.
+> For existing editor and IDE options, see [[lucee-editors-IDEs]].
 
-The Lucee Language Server Protocol implementation provides modern IDE features for Lucee CFML/CFScript development. It enables features like code completion, go to definition, and syntax validation in compatible editors like VS Code.
+The Lucee Language Server Protocol support is intended to provide modern IDE features for Lucee CFML/CFScript development, such as code completion, go to definition, and syntax validation in compatible editors like VS Code.
 
 ## Configuration
 
@@ -39,7 +42,7 @@ export LUCEE_LSP_ENABLED=true
 # Set the port number (default: 2089)
 export LUCEE_LSP_PORT=2089
 
-# Configure the CFML component that handles LSP requests
+# Configure the CFML component that handles LSP requests (default component is not included, see below)
 export LUCEE_LSP_COMPONENT="org.lucee.cfml.lsp.LSPEndpoint"
 
 # Control component instance reuse (default: false)
@@ -63,21 +66,23 @@ The same settings can be configured using Java system properties:
 |--------|-------------|---------------|
 | lucee.lsp.enabled | Enables/disables the LSP server | false |
 | lucee.lsp.port | Port number for the LSP server | 2089 |
-| lucee.lsp.component | CFML component that handles LSP requests | org.lucee.cfml.lsp.LSPEndpoint |
+| lucee.lsp.component | CFML component that handles LSP requests (default component is not included, see below) | org.lucee.cfml.lsp.LSPEndpoint |
 | lucee.lsp.stateless | When false, reuses the same component instance for all requests. When true, creates a new instance for each request. | false |
 
 ## Component Implementation
 
-The LSP server delegates all language-specific functionality to a CFML component. By default, this component is located at:
+The LSP server delegates all language-specific functionality to a CFML component. By default, it looks for the component `org.lucee.cfml.lsp.LSPEndpoint`, which earlier versions of this page described at:
 
 ```
 {lucee-root-directory}/lucee-server/context/components/org/lucee/cfml/lsp/LSPEndpoint.cfc
 ```
 
-The component must implement the `execute` method that receives JSON-formatted LSP messages:
+This file is **not included** in current Lucee releases or in [lucee/extension-lsp](https://github.com/lucee/extension-lsp), so you will not find it there. Note that the extension's own default component name is `org.lucee.extension.lsp.LSPEndpoint`, which is also not included.
+
+A handler component must implement the `execute` method that receives JSON-formatted LSP messages. The following is only an outline of that interface, not a working LSP implementation:
 
 ```cfml
-// org/lucee/cfml/lsp/LSPEndpoint.cfc
+// outline of an LSP handler component
 component {
     public string function execute(required string jsonMessage) {
         var json=deserializeJSON(jsonMessage);
@@ -88,12 +93,11 @@ component {
 }
 ```
 
-You can customize the location of this component using the `lucee.lsp.component` configuration option.
+You can point the LSP server at your own component using the `lucee.lsp.component` configuration option.
 
 ## Logging
 
-The LSP server logs its activity to Lucee's logging system. By default, it uses the 'debug' log (temporary because this is info by default),
-but you can configure a specific 'lsp' log in your Lucee configuration.
+The LSP server logs its activity to Lucee's logging system. By default, it uses the 'application' log, but you can configure a specific 'lsp' log in your Lucee configuration.
 
 ## Startup and Shutdown
 
