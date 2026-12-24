@@ -136,7 +136,6 @@ const RECIPE_TOPIC_OVERRIDES = {
   'release-cycle': 'upgrade',
   'upgrade-7-1-to-8-0-agent': 'upgrade', // upgrade guide that happens to use an AI agent
   'session-handling': 'server', // session storage configuration, not caching
-  'language-server': 'debugging', // IDE tooling
   'logging': 'debugging',
   'log-files': 'debugging',
   'console-logging': 'debugging',

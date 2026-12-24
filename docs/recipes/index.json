@@ -385,7 +385,7 @@
     "file": "cfml-keywords.md",
     "title": "CFML Keywords",
     "path": "/docs/recipes/cfml-keywords.md",
-    "hash": "16ac37ed8354542fb476bcfa4798447f",
+    "hash": "07635bad8b00221fa04234704c5a039c",
     "keywords": [
       "keywords",
       "reserved words",
@@ -1374,20 +1374,6 @@
       "CFMLServlet",
       "RestServlet",
       "migration"
-    ]
-  },
-  {
-    "file": "language-server.md",
-    "title": "Language Server Protocol (LSP) for Lucee",
-    "path": "/docs/recipes/language-server.md",
-    "hash": "ca458e47d0b3f9a2b228bd9f59ea58ea",
-    "keywords": [
-      "LSP",
-      "language server",
-      "IDE integration",
-      "VS Code",
-      "development tools",
-      "code completion"
     ]
   },
   {
@@ -2672,7 +2658,7 @@
     "file": "step-debugger.md",
     "title": "Step Debugging Lucee with Extension Debugger",
     "path": "/docs/recipes/step-debugger.md",
-    "hash": "5d17fa3135faa5b1d428cc1f47b0acb6",
+    "hash": "abb26df55148c95d4e09b261c544a6fb",
     "keywords": [
       "debugger",
       "DAP",
