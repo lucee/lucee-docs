@@ -26,7 +26,6 @@
     "tag-islands",
     "ast",
     "mcp",
-    "language-server-protocol",
     "function-gettaglist",
     "function-gettagdata",
     "function-getfunctionlist",
@@ -219,7 +218,7 @@ If a tool needs to understand the structure of CFML code and not only list its k
 - [[function-astfrompath]] parses a file.
 - [[function-astfromstring]] parses a string, as tag or script code.
 
-See [[ast]] for the node types, and [[language-server-protocol]] for how editors can use that.
+See [[ast]] for the node types.
 
 ## Configuration schema and environment variables
 
